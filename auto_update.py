@@ -21,16 +21,14 @@ from pathlib import Path
 import openpyxl
 
 import build_site
+from data_quality import LANGUAGES, looks_like_polluted_title
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 )
 SACNILK_URL = "https://www.sacnilk.com/latest-boxoffice-collection"
-KNOWN_LANGS = {
-    "Hindi", "Tamil", "Telugu", "Malayalam", "Kannada",
-    "English", "Bengali", "Punjabi", "Marathi", "Gujarati",
-}
+KNOWN_LANGS = {language.casefold(): language for language in LANGUAGES}
 
 
 def fetch_html(url):
@@ -43,95 +41,133 @@ def fetch_html(url):
         return None
 
 
-def _clean_text(raw_html):
-    text = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", raw_html, flags=re.S | re.I)
-    text = re.sub(r"<[^>]+>", " | ", text)
-    text = html_lib.unescape(text)
-    text = re.sub(r"(\s*\|\s*)+", " | ", text)
-    return re.sub(r"\s+", " ", text).strip()
+def _strip_html(fragment):
+    text = re.sub(r"<[^>]*>", " ", fragment)
+    return re.sub(r"\s+", " ", html_lib.unescape(text)).strip()
 
 
-def _extract_language_map(page_text):
-    """Maps film titles to their language using the 2026 releases list on the same page."""
+def _extract_language_map(raw_html):
+    """Read language tags from Sacnilk's structured data-name/data-langs rows."""
     lang_map = {}
-    pattern = re.compile(
-        r"\|\s*([^|]{2,80}?)\s*\|\s*(Hindi|Tamil|Telugu|Malayalam|Kannada|English|Bengali|Punjabi|Marathi|Gujarati)\s*·",
-        re.IGNORECASE,
-    )
-    for m in pattern.finditer(page_text):
-        title = m.group(1).strip()
-        lang = m.group(2).capitalize()
-        if title and lang in KNOWN_LANGS:
-            lang_map[title.lower()] = lang
+    for tag_match in re.finditer(r"<[a-z][^>]*\bdata-name\s*=\s*(['\"])[^'\"]+\1[^>]*>", raw_html, re.I):
+        tag = tag_match.group(0)
+        attrs = {
+            key.casefold(): html_lib.unescape(value)
+            for key, _quote, value in re.findall(
+                r"([\w:-]+)\s*=\s*(['\"])(.*?)\2", tag, re.S
+            )
+        }
+        title = attrs.get("data-name", "").strip().casefold()
+        langs = attrs.get("data-langs", "")
+        match = re.search(r"\|\s*([^|]+?)\s*\|", langs)
+        if title and match:
+            language = KNOWN_LANGS.get(match.group(1).strip().casefold())
+            if language:
+                lang_map[title] = language
     return lang_map
 
 
 def parse_sacnilk_daily(raw_html):
     """
-    Parses daily Net India figures from Sacnilk's 'In cinemas now' section.
-    Matches entries like: 'Ramayana | Day 27 · 1 Dec 2026 | ₹6.75 Cr' or '₹99 L'.
+    Parse only the explicit running-film list under "In cinemas now".
+
+    The page also contains annual release tables, language-share summaries,
+    lifetime totals and other rows with day/collection text. Parsing flattened
+    page text can mistake those for daily box-office records.
     """
     if not raw_html:
         return []
 
-    page_text = _clean_text(raw_html)
-    lang_map = _extract_language_map(page_text)
-
-    # Isolate the 'In cinemas now' section
-    start_match = re.search(r"In cinemas now", page_text, re.IGNORECASE)
-    if not start_match:
+    header = re.search(
+        r"<h2\b[^>]*\bid\s*=\s*(['\"])ds-run\1[^>]*>\s*In\s+cinemas\s+now\s*</h2\s*>",
+        raw_html,
+        re.IGNORECASE,
+    )
+    if not header:
         print("Warning: Could not locate 'In cinemas now' section on Sacnilk.")
         return []
 
-    section = page_text[start_match.start():]
-    end_match = re.search(r"All \d+ running films|Showing \d+ of", section, re.IGNORECASE)
-    if end_match:
-        section = section[:end_match.start()]
+    remainder = raw_html[header.end():]
+    run_list = re.search(
+        r"<ul\b(?=[^>]*\bclass\s*=\s*(['\"])[^'\"]*\bds-runlist\b[^'\"]*\1)[^>]*>(.*?)</ul\s*>",
+        remainder,
+        re.IGNORECASE | re.DOTALL,
+    )
+    if not run_list:
+        print("Warning: Could not locate Sacnilk's running-film list.")
+        return []
 
-    # Match: <Title> | Day <N> · <DD Mon YYYY> | ₹<Amount> <Cr|L>
-    entry_pattern = re.compile(
-        r"\|\s*([^|]{2,80}?)\s*\|\s*Day\s+(\d+)\s*·\s*(\d{1,2}\s+[A-Za-z]{3}\s+\d{4})\s*\|\s*₹\s*(\d+(?:\.\d+)?)\s*(Cr|L)\b",
+    lang_map = _extract_language_map(raw_html)
+    row_pattern = re.compile(
+        r"<li\b(?=[^>]*\bclass\s*=\s*(['\"])[^'\"]*\bds-lrow--norank\b[^'\"]*\1)[^>]*>(.*?)</li\s*>",
+        re.IGNORECASE | re.DOTALL,
+    )
+    title_pattern = re.compile(
+        r"<a\b(?=[^>]*\bclass\s*=\s*(['\"])[^'\"]*\bds-lrow__name\b[^'\"]*\1)[^>]*>(.*?)</a\s*>",
+        re.IGNORECASE | re.DOTALL,
+    )
+    figure_pattern = re.compile(
+        r"<div\b(?=[^>]*\bclass\s*=\s*(['\"])[^'\"]*\bds-runfig\b[^'\"]*\1)[^>]*>(.*?)</div\s*>",
+        re.IGNORECASE | re.DOTALL,
+    )
+    day_pattern = re.compile(
+        r"\bDay\s+(\d+)\s*[·•]\s*(\d{1,2}\s+[A-Za-z]{3}\s+\d{4})\b",
         re.IGNORECASE,
+    )
+    amount_pattern = re.compile(
+        r"₹\s*([\d,]+(?:\.\d+)?)\s*(Cr|L)\b", re.IGNORECASE
     )
 
     results = []
     seen = set()
-    for m in entry_pattern.finditer(section):
-        title = m.group(1).strip()
-        day_num = int(m.group(2))
-        date_str_raw = m.group(3).strip()
-        amount = float(m.group(4))
-        unit = m.group(5).lower()
-
-        # Skip section header noise if accidentally captured
-        if not title or "films ran on" in title.lower():
+    rejected = 0
+    for row in row_pattern.finditer(run_list.group(2)):
+        row_html = row.group(2)
+        title_match = title_pattern.search(row_html)
+        figure_match = figure_pattern.search(row_html)
+        row_text = _strip_html(row_html)
+        day_match = day_pattern.search(row_text)
+        amount_match = amount_pattern.search(_strip_html(figure_match.group(2))) if figure_match else None
+        if not title_match or not figure_match or not day_match or not amount_match:
+            rejected += 1
             continue
 
-        # Convert Lakhs to Crores
+        title = _strip_html(title_match.group(2))
+        if not title or looks_like_polluted_title(title):
+            rejected += 1
+            continue
+
+        day_num = int(day_match.group(1))
+        amount = float(amount_match.group(1).replace(",", ""))
+        unit = amount_match.group(2).casefold()
         gross_cr = round(amount / 100.0, 2) if unit == "l" else round(amount, 2)
-        if gross_cr < 0.01:
+        if day_num < 1 or gross_cr <= 0:
+            rejected += 1
             continue
 
         try:
-            biz_date = datetime.datetime.strptime(date_str_raw, "%d %b %Y").date()
+            biz_date = datetime.datetime.strptime(day_match.group(2), "%d %b %Y").date()
         except ValueError:
-            biz_date = datetime.date.today()
+            rejected += 1
+            continue
 
         rel_date = biz_date - datetime.timedelta(days=max(0, day_num - 1))
-        key = (title.lower(), biz_date.isoformat())
+        key = (title.casefold(), biz_date.isoformat())
         if key in seen:
             continue
         seen.add(key)
 
         results.append({
             "film": title,
-            "lang": lang_map.get(title.lower(), "Other"),
+            "lang": lang_map.get(title.casefold(), "Other"),
             "rel": rel_date.isoformat(),
             "date": biz_date.isoformat(),
             "gross": gross_cr,
             "source": "Sacnilk",
         })
 
+    if rejected:
+        print(f"Skipped {rejected} malformed row(s) in Sacnilk's running-film list.")
     return results
 
 
@@ -140,14 +176,43 @@ def update_workbook(wb_path, new_entries):
     ws_films = wb["Films"]
     ws_log = wb["Daily Log"]
 
-    # 1. Existing films (dynamic row scan — no 100-row cap)
-    existing_films = set()
+    # Remove only clearly polluted rows previously created by this updater.
+    # Keep manual data and clean auto-discovered records intact.
+    polluted_films = set()
+    cleaned_films = 0
+    for r in range(2, ws_films.max_row + 1):
+        name = ws_films.cell(r, 1).value
+        created_by = str(ws_films.cell(r, 4).value or "").strip()
+        note = str(ws_films.cell(r, 5).value or "").strip()
+        if name and (created_by == "Auto-discovered" or note == "Added by auto_update.py"):
+            if looks_like_polluted_title(name):
+                polluted_films.add(str(name).strip().casefold())
+                for col in range(1, 6):
+                    ws_films.cell(r, col).value = None
+                cleaned_films += 1
+
+    # Clear corresponding scraper-generated log rows, leaving formula columns intact.
+    cleaned_logs = 0
+    input_log_columns = (1, 2, 3, 5, 6, 7, 8, 9)
+    for r in range(2, ws_log.max_row + 1):
+        film_name = str(ws_log.cell(r, 2).value or "").strip()
+        note = str(ws_log.cell(r, 9).value or "").strip()
+        is_automatic = note == "Auto-updated"
+        if (is_automatic and looks_like_polluted_title(film_name)) or (
+            is_automatic and film_name.casefold() in polluted_films
+        ):
+            for col in input_log_columns:
+                ws_log.cell(r, col).value = None
+            cleaned_logs += 1
+
+    # Existing films, compared case-insensitively to avoid duplicate spellings.
+    existing_films = {}
     for r in range(2, ws_films.max_row + 1):
         val = ws_films.cell(r, 1).value
         if val:
-            existing_films.add(str(val).strip())
+            existing_films[str(val).strip().casefold()] = str(val).strip()
 
-    # 2. Existing log keys -> row index (dynamic row scan — no 500-row cap)
+    # Existing log keys -> row index (scan the whole sheet, not just template rows).
     existing_log = {}
     for r in range(2, ws_log.max_row + 1):
         f = ws_log.cell(r, 2).value
@@ -160,36 +225,41 @@ def update_workbook(wb_path, new_entries):
                 if isinstance(d, (datetime.datetime, datetime.date))
                 else str(d)[:10]
             )
-            key = (str(f).strip(), d_str, str(src).strip(), str(basis or "").strip())
+            key = (
+                str(f).strip().casefold(), d_str,
+                str(src).strip().casefold(), str(basis or "").strip().casefold(),
+            )
             existing_log[key] = r
 
     # 3. Add new films
     added_films = 0
-    next_film_row = ws_films.max_row + 1
     for e in new_entries:
         film = e["film"].strip()
-        if film not in existing_films:
+        film_key = film.casefold()
+        if film_key not in existing_films:
+            next_film_row = next(
+                (r for r in range(2, ws_films.max_row + 2) if not ws_films.cell(r, 1).value),
+                ws_films.max_row + 1,
+            )
             ws_films.cell(next_film_row, 1, film)
             ws_films.cell(next_film_row, 2, e.get("lang", "Other"))
             ws_films.cell(next_film_row, 3, datetime.datetime.strptime(e["rel"], "%Y-%m-%d"))
             ws_films.cell(next_film_row, 4, "Auto-discovered")
             ws_films.cell(next_film_row, 5, "Added by auto_update.py")
-            existing_films.add(film)
-            next_film_row += 1
+            existing_films[film_key] = film
             added_films += 1
 
     # 4. Add or update daily logs
     added_logs = 0
     updated_logs = 0
     now = datetime.datetime.now()
-    next_log_row = ws_log.max_row + 1
 
     for e in new_entries:
-        film = e["film"].strip()
+        film = existing_films.get(e["film"].strip().casefold(), e["film"].strip())
         d_str = e["date"]
         src = e["source"].strip()
         gross = float(e["gross"])
-        key = (film, d_str, src, "Net India")
+        key = (film.casefold(), d_str, src.casefold(), "net india")
 
         if key in existing_log:
             row_idx = existing_log[key]
@@ -199,6 +269,14 @@ def update_workbook(wb_path, new_entries):
                 ws_log.cell(row_idx, 5, gross)
                 updated_logs += 1
         else:
+            next_log_row = next(
+                (
+                    r for r in range(2, ws_log.max_row + 2)
+                    if ws_log.cell(r, 2).value in (None, "")
+                    and ws_log.cell(r, 5).value in (None, "")
+                ),
+                ws_log.max_row + 1,
+            )
             ws_log.cell(next_log_row, 1, now)
             ws_log.cell(next_log_row, 2, film)
             ws_log.cell(next_log_row, 3, datetime.datetime.strptime(d_str, "%Y-%m-%d"))
@@ -208,12 +286,12 @@ def update_workbook(wb_path, new_entries):
             ws_log.cell(next_log_row, 8, "Trade estimate")
             ws_log.cell(next_log_row, 9, "Auto-updated")
             existing_log[key] = next_log_row
-            next_log_row += 1
             added_logs += 1
 
     wb.save(wb_path)
     print(
-        f"Workbook updated: {added_films} new film(s), "
+        f"Workbook updated: removed {cleaned_films} polluted film(s) and "
+        f"{cleaned_logs} polluted log row(s); added {added_films} new film(s), "
         f"{added_logs} new log(s), {updated_logs} updated log(s)."
     )
     return added_films, added_logs
@@ -229,10 +307,13 @@ def main():
 
     entries = parse_sacnilk_daily(raw_html)
     if not entries:
-        print("Note: Scraper received 0 daily rows from Sacnilk. Keeping existing data.")
-    else:
-        print(f"Discovered {len(entries)} daily Sacnilk figures.")
-        update_workbook(wb_file, entries)
+        sys.exit(
+            "Error: no valid daily rows were parsed from Sacnilk; "
+            "the workbook and website were left untouched."
+        )
+
+    print(f"Discovered {len(entries)} daily Sacnilk figures.")
+    update_workbook(wb_file, entries)
 
     print("Rebuilding website leaderboard...")
     build_site.main()

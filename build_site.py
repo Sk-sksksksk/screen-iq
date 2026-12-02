@@ -27,6 +27,7 @@ from datetime import datetime, date
 from pathlib import Path
 
 from openpyxl import load_workbook
+from data_quality import looks_like_polluted_title
 
 PLACEHOLDER = "const INJECTED=null;"
 
@@ -66,9 +67,13 @@ def main():
 
     # Films tab
     films = {}
-    for r in range(2, 101):
-        name, lang, rel = (wb["Films"].cell(row=r, column=c).value for c in (1, 2, 3))
+    films_sheet = wb["Films"]
+    for r in range(2, films_sheet.max_row + 1):
+        name, lang, rel = (films_sheet.cell(row=r, column=c).value for c in (1, 2, 3))
         if not name:
+            continue
+        if looks_like_polluted_title(name):
+            print(f"Skipped polluted film title from row {r}: {name}")
             continue
         if "(delete me)" in str(name) and not args.include_example:
             continue
@@ -82,7 +87,7 @@ def main():
     log = wb["Daily Log"]
     used = {"trade": 0, "producer": 0}
     skipped = {"basis": 0, "confirmed": 0, "unknown film": 0, "bad row": 0}
-    for r in range(2, 501):
+    for r in range(2, log.max_row + 1):
         film, day, gross, basis, source, ftype = (
             log.cell(row=r, column=c).value for c in (2, 3, 5, 6, 7, 8))
         if not film and gross in (None, ""):
