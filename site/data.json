@@ -1,5 +1,5 @@
 {
-  "generated": "04 Dec 2026",
+  "generated": "05 Dec 2026",
   "films": [
     {
       "name": "Drishyam 3: The Conclusion",
@@ -432,6 +432,13 @@
             "Sacnilk": 4.5
           },
           "p": null
+        },
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 3.2
+          },
+          "p": null
         }
       ]
     },
@@ -458,6 +465,13 @@
           "date": "2026-12-03",
           "tr": {
             "Sacnilk": 1.5
+          },
+          "p": null
+        },
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.24
           },
           "p": null
         }
@@ -488,6 +502,13 @@
             "Sacnilk": 1.4
           },
           "p": null
+        },
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.57
+          },
+          "p": null
         }
       ]
     },
@@ -514,6 +535,13 @@
           "date": "2026-12-03",
           "tr": {
             "Sacnilk": 1.3
+          },
+          "p": null
+        },
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.35
           },
           "p": null
         }
@@ -544,6 +572,13 @@
             "Sacnilk": 1.0
           },
           "p": null
+        },
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.24
+          },
+          "p": null
         }
       ]
     },
@@ -570,6 +605,13 @@
           "date": "2026-12-03",
           "tr": {
             "Sacnilk": 0.53
+          },
+          "p": null
+        },
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.57
           },
           "p": null
         }
@@ -628,6 +670,13 @@
             "Sacnilk": 0.41
           },
           "p": null
+        },
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.26
+          },
+          "p": null
         }
       ]
     },
@@ -654,6 +703,13 @@
           "date": "2026-12-03",
           "tr": {
             "Sacnilk": 0.49
+          },
+          "p": null
+        },
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.11
           },
           "p": null
         }
@@ -684,6 +740,13 @@
             "Sacnilk": 0.54
           },
           "p": null
+        },
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.43
+          },
+          "p": null
         }
       ]
     },
@@ -712,6 +775,13 @@
             "Sacnilk": 0.41
           },
           "p": null
+        },
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.17
+          },
+          "p": null
         }
       ]
     },
@@ -738,6 +808,13 @@
           "date": "2026-12-03",
           "tr": {
             "Sacnilk": 0.12
+          },
+          "p": null
+        },
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.07
           },
           "p": null
         }
@@ -796,6 +873,13 @@
             "Sacnilk": 0.15
           },
           "p": null
+        },
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.04
+          },
+          "p": null
         }
       ]
     },
@@ -822,6 +906,13 @@
           "date": "2026-12-03",
           "tr": {
             "Sacnilk": 0.16
+          },
+          "p": null
+        },
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.11
           },
           "p": null
         }
@@ -852,6 +943,13 @@
             "Sacnilk": 0.18
           },
           "p": null
+        },
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.04
+          },
+          "p": null
         }
       ]
     },
@@ -878,6 +976,13 @@
           "date": "2026-12-03",
           "tr": {
             "Sacnilk": 0.1
+          },
+          "p": null
+        },
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.03
           },
           "p": null
         }
@@ -934,6 +1039,13 @@
           "date": "2026-12-03",
           "tr": {
             "Sacnilk": 0.1
+          },
+          "p": null
+        },
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.06
           },
           "p": null
         }
@@ -1256,6 +1368,195 @@
           "date": "2026-12-03",
           "tr": {
             "Sacnilk": 3.05
+          },
+          "p": null
+        },
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 3.05
+          },
+          "p": null
+        }
+      ]
+    },
+    {
+      "name": "Vrushakarma",
+      "lang": "Other",
+      "rel": "2026-12-04",
+      "days": [
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 8.85
+          },
+          "p": null
+        }
+      ]
+    },
+    {
+      "name": "Maatrubhumi",
+      "lang": "Other",
+      "rel": "2026-12-04",
+      "days": [
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 6.75
+          },
+          "p": null
+        }
+      ]
+    },
+    {
+      "name": "Eetha",
+      "lang": "Other",
+      "rel": "2026-12-04",
+      "days": [
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 6.15
+          },
+          "p": null
+        }
+      ]
+    },
+    {
+      "name": "Alias Rukmini",
+      "lang": "Other",
+      "rel": "2026-12-04",
+      "days": [
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 3.1
+          },
+          "p": null
+        }
+      ]
+    },
+    {
+      "name": "Train",
+      "lang": "Other",
+      "rel": "2026-12-04",
+      "days": [
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 1.9
+          },
+          "p": null
+        }
+      ]
+    },
+    {
+      "name": "Many Many Happy Returns",
+      "lang": "Other",
+      "rel": "2026-12-04",
+      "days": [
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.14
+          },
+          "p": null
+        }
+      ]
+    },
+    {
+      "name": "Mr. Jack",
+      "lang": "Other",
+      "rel": "2026-12-04",
+      "days": [
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.12
+          },
+          "p": null
+        }
+      ]
+    },
+    {
+      "name": "Marriage Party",
+      "lang": "Other",
+      "rel": "2026-12-04",
+      "days": [
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.11
+          },
+          "p": null
+        }
+      ]
+    },
+    {
+      "name": "Violent Night 2",
+      "lang": "Other",
+      "rel": "2026-12-04",
+      "days": [
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.07
+          },
+          "p": null
+        }
+      ]
+    },
+    {
+      "name": "Devi Mahathme",
+      "lang": "Other",
+      "rel": "2026-12-04",
+      "days": [
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.04
+          },
+          "p": null
+        }
+      ]
+    },
+    {
+      "name": "Kabaddi 5",
+      "lang": "Other",
+      "rel": "2026-12-04",
+      "days": [
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.03
+          },
+          "p": null
+        }
+      ]
+    },
+    {
+      "name": "Seethannapetagate",
+      "lang": "Other",
+      "rel": "2026-12-04",
+      "days": [
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.03
+          },
+          "p": null
+        }
+      ]
+    },
+    {
+      "name": "Above the Below",
+      "lang": "Other",
+      "rel": "2026-12-04",
+      "days": [
+        {
+          "date": "2026-12-04",
+          "tr": {
+            "Sacnilk": 0.03
           },
           "p": null
         }
