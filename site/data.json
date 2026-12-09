@@ -1,5 +1,5 @@
 {
-  "generated": "08 Dec 2026",
+  "generated": "09 Dec 2026",
   "films": [
     {
       "name": "Drishyam 3: The Conclusion",
@@ -458,6 +458,13 @@
           "date": "2026-12-07",
           "tr": {
             "Sacnilk": 2.45
+          },
+          "p": null
+        },
+        {
+          "date": "2026-12-09",
+          "tr": {
+            "Sacnilk": 2.2
           },
           "p": null
         }
@@ -1790,6 +1797,13 @@
             "Sacnilk": 2.65
           },
           "p": null
+        },
+        {
+          "date": "2026-12-09",
+          "tr": {
+            "Sacnilk": 1.75
+          },
+          "p": null
         }
       ]
     },
@@ -1823,6 +1837,13 @@
           "date": "2026-12-07",
           "tr": {
             "Sacnilk": 3.65
+          },
+          "p": null
+        },
+        {
+          "date": "2026-12-09",
+          "tr": {
+            "Sacnilk": 2.65
           },
           "p": null
         }
@@ -1860,6 +1881,13 @@
             "Sacnilk": 2.5
           },
           "p": null
+        },
+        {
+          "date": "2026-12-09",
+          "tr": {
+            "Sacnilk": 1.75
+          },
+          "p": null
         }
       ]
     },
@@ -1891,6 +1919,13 @@
         },
         {
           "date": "2026-12-07",
+          "tr": {
+            "Sacnilk": 6.0
+          },
+          "p": null
+        },
+        {
+          "date": "2026-12-09",
           "tr": {
             "Sacnilk": 6.0
           },
